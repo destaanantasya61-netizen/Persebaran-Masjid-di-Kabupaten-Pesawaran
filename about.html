@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Mahasiswa</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins', sans-serif;
+    }
+
+    /* ================= BODY ================= */
+
+    body{
+      background: linear-gradient(135deg, #0f172a, #1d4ed8, #9333ea);
+      background-size: cover;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:30px;
+    }
+
+    /* ================= CONTAINER ================= */
+
+    .container{
+      width:100%;
+      max-width:1400px;
+      background:rgba(255,255,255,0.95);
+      border-radius:30px;
+      overflow:hidden;
+      box-shadow:0 15px 40px rgba(0,0,0,0.35);
+      position:relative;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ================= HALAMAN UTAMA ================= */
+
+    #homePage{
+      display:block;
+    }
+
+    .background-photo{
+      width:100%;
+      height:400px;
+      object-fit:cover;
+      filter:brightness(0.7);
+    }
+
+    .overlay{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:400px;
+      background:linear-gradient(
+        to right,
+        rgba(15,23,42,0.8),
+        rgba(37,99,235,0.4),
+        rgba(147,51,234,0.4)
+      );
+    }
+
+    .profile-photo{
+      width:220px;
+      height:220px;
+      border-radius:50%;
+      border:8px solid white;
+      object-fit:cover;
+      position:absolute;
+      top:250px;
+      left:60px;
+      background:white;
+      box-shadow:0 8px 25px rgba(0,0,0,0.4);
+    }
+
+    .profile-content{
+      padding:130px 60px 60px;
+      display:flex;
+      justify-content:space-between;
+      gap:40px;
+    }
+
+    .left-content{
+      width:65%;
+    }
+
+    .left-content h1{
+      font-size:60px;
+      margin-bottom:10px;
+      font-weight:bold;
+      background:linear-gradient(to right,#2563eb,#9333ea);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .left-content h3{
+      font-size:30px;
+      color:#475569;
+      margin-bottom:20px;
+      font-weight:600;
+    }
+
+    .info h4{
+      display:inline-block;
+      padding:10px 20px;
+      background:linear-gradient(to right,#2563eb,#7c3aed);
+      color:white;
+      border-radius:30px;
+      font-size:18px;
+      box-shadow:0 5px 15px rgba(37,99,235,0.3);
+    }
+
+    .btn{
+      margin-top:30px;
+      padding:16px 40px;
+      border:none;
+      border-radius:40px;
+      background:linear-gradient(to right,#2563eb,#9333ea);
+      color:white;
+      font-size:20px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 5px 15px rgba(37,99,235,0.4);
+    }
+
+    .btn:hover{
+      transform:translateY(-4px) scale(1.03);
+      opacity:0.95;
+    }
+
+    .right-content{
+      width:35%;
+      background:linear-gradient(135deg,#eff6ff,#f5f3ff);
+      padding:35px;
+      border-radius:25px;
+      box-shadow:0 5px 20px rgba(0,0,0,0.08);
+    }
+
+    .school{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      margin-bottom:30px;
+      padding:15px;
+      border-radius:18px;
+      transition:0.3s;
+    }
+
+    .school:hover{
+      background:white;
+      transform:translateX(5px);
+    }
+
+    .school img{
+      width:70px;
+      height:70px;
+      object-fit:contain;
+      background:white;
+      padding:12px;
+      border-radius:18px;
+      box-shadow:0 3px 12px rgba(0,0,0,0.1);
+    }
+
+    .school h4{
+      font-size:24px;
+      color:#111827;
+    }
+
+    /* ================= DATA DIRI ================= */
+
+    #dataPage{
+      display:none;
+      background:linear-gradient(135deg,#f8fafc,#eef2ff,#f5f3ff);
+      padding:50px;
+    }
+
+    .cv-container{
+      display:flex;
+      width:100%;
+      border-radius:25px;
+      overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    /* SIDEBAR */
+
+    .cv-sidebar{
+      width:35%;
+      background:linear-gradient(180deg,#2563eb,#7c3aed);
+      padding:45px 35px;
+      color:white;
+    }
+
+    .cv-photo{
+      width:160px;
+      height:160px;
+      border-radius:50%;
+      object-fit:cover;
+      border:6px solid white;
+      margin-bottom:25px;
+      box-shadow:0 5px 20px rgba(0,0,0,0.3);
+    }
+
+    .cv-name{
+      font-size:42px;
+      font-weight:bold;
+      line-height:1.2;
+      margin-bottom:10px;
+    }
+
+    .cv-job{
+      font-size:18px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      color:#e0e7ff;
+    }
+
+    .cv-section{
+      margin-top:40px;
+    }
+
+    .cv-section h3{
+      font-size:24px;
+      margin-bottom:15px;
+      padding-bottom:10px;
+      border-bottom:2px solid rgba(255,255,255,0.4);
+    }
+
+    .cv-section p,
+    .cv-section li{
+      font-size:17px;
+      line-height:1.9;
+      color:#f8fafc;
+    }
+
+    .cv-section ul{
+      margin-left:20px;
+    }
+
+    /* CONTENT */
+
+    .cv-content{
+      width:65%;
+      padding:45px;
+      background:white;
+    }
+
+    .content-section{
+      margin-bottom:40px;
+    }
+
+    .content-section h2{
+      font-size:30px;
+      color:#2563eb;
+      margin-bottom:20px;
+      border-left:6px solid #7c3aed;
+      padding-left:15px;
+    }
+
+    .item{
+      background:#f8fafc;
+      padding:25px;
+      border-radius:20px;
+      margin-bottom:20px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .item p,
+    .item li{
+      margin-top:10px;
+      color:#475569;
+      line-height:1.8;
+      font-size:17px;
+    }
+
+    .btn-back{
+      margin-top:20px;
+      padding:16px 40px;
+      border:none;
+      border-radius:40px;
+      background:linear-gradient(to right,#2563eb,#9333ea);
+      color:white;
+      font-size:20px;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 5px 15px rgba(37,99,235,0.4);
+    }
+
+    .btn-back:hover{
+      transform:scale(1.05);
+    }
+
+    /* ================= RESPONSIVE ================= */
+
+    @media(max-width:1000px){
+
+      .profile-content,
+      .cv-container{
+        flex-direction:column;
+      }
+
+      .left-content,
+      .right-content,
+      .cv-sidebar,
+      .cv-content{
+        width:100%;
+      }
+
+      .profile-photo{
+        width:170px;
+        height:170px;
+        left:50%;
+        transform:translateX(-50%);
+      }
+
+      .profile-content{
+        padding-top:150px;
+      }
+
+      .left-content{
+        text-align:center;
+      }
+
+      .left-content h1{
+        font-size:40px;
+      }
+
+      .left-content h3{
+        font-size:24px;
+      }
+
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- ================= HALAMAN UTAMA ================= -->
+
+    <div id="homePage">
+
+      <img src="rektor.jpg" alt="Background" class="background-photo">
+
+      <div class="overlay"></div>
+
+      <img src="TATA.jpeg" alt="Foto Profil" class="profile-photo">
+
+      <div class="profile-content">
+
+        <div class="left-content">
+
+          <h1>Desta Anantasya</h1>
+
+          <h3>Mahasiswa Pendidikan Geografi</h3>
+
+          <div class="info">
+            <h4>Angkatan 2023</h4>
+          </div>
+
+          <button class="btn" onclick="showDataPage()">
+            Data Diri
+          </button>
+
+        </div>
+
+        <div class="right-content">
+
+          <div class="school">
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+            <h4>Universitas Lampung</h4>
+          </div>
+
+          <div class="school">
+            <img src="https://cdn-icons-png.flaticon.com/512/8074/8074800.png">
+            <h4>FKIP Universitas Lampung</h4>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ================= HALAMAN DATA DIRI ================= -->
+
+    <div id="dataPage">
+
+      <div class="cv-container">
+
+        <!-- SIDEBAR -->
+
+        <div class="cv-sidebar">
+
+          <img src="TATA.jpeg" class="cv-photo">
+
+          <div class="cv-name">
+            DESTA <br> ANANTASYA
+          </div>
+
+          <div class="cv-job">
+            Pendidikan Geografi
+          </div>
+
+          <div class="cv-section">
+
+            <h3>PROFIL</h3>
+
+            <p>
+              Mahasiswa Pendidikan Geografi yang aktif,
+              kreatif, dan memiliki minat dalam bidang
+              pendidikan dan pemetaan wilayah.
+            </p>
+
+          </div>
+
+          <div class="cv-section">
+
+            <h3>KONTAK</h3>
+
+            <p>📞 0831-9356-xxxx</p>
+            <p>✉️ desta@gmail.com</p>
+            <p>📍 Lampung, Indonesia</p>
+
+          </div>
+
+          <div class="cv-section">
+
+            <h3>HOBY</h3>
+
+            <ul>
+              <li>Bulutangkis</li>
+              <li>Lari</li>
+              <li>Jajan hehehe</li>
+            </ul>
+
+          </div>
+
+        </div>
+
+        <!-- CONTENT -->
+
+        <div class="cv-content">
+
+          <div class="content-section">
+
+            <h2>MAKANAN FAVORITE</h2>
+
+            <div class="item">
+
+              <ul>
+                <li>Bakso</li>
+                <li>Mie Ayam</li>
+                <li>Ayam Geprek</li>
+              </ul>
+
+            </div>
+
+          </div>
+
+          <div class="content-section">
+
+            <h2>PENDIDIKAN</h2>
+
+            <div class="item">
+
+              <p>
+                Universitas Lampung <br>
+                Pendidikan Geografi <br>
+                Fakultas Keguruan dan Ilmu Pendidikan
+              </p>
+
+            </div>
+
+          </div>
+
+          <div class="content-section">
+
+            <h2>KURSUS</h2>
+
+            <div class="item">
+
+              <p>
+                Pelatihan GIS Dasar Tahun 2024 menggunakan QGIS.
+              </p>
+
+            </div>
+
+          </div>
+
+          <button class="btn-back" onclick="showHomePage()">
+            Kembali
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    function showDataPage(){
+      document.getElementById("homePage").style.display = "none";
+      document.getElementById("dataPage").style.display = "block";
+    }
+
+    function showHomePage(){
+      document.getElementById("dataPage").style.display = "none";
+      document.getElementById("homePage").style.display = "block";
+    }
+
+  </script>
+
+</body>
+</html>

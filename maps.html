@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WebGIS Sebaran Masjid Kabupaten Pesawaran</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+overflow:hidden;
+background:#f1f5f9;
+}
+
+#map{
+height:100vh;
+width:100%;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+position:absolute;
+left:20px;
+top:20px;
+
+width:340px;
+height:calc(100vh - 40px);
+
+background:rgba(255,255,255,.92);
+backdrop-filter:blur(20px);
+
+border-radius:25px;
+
+padding:25px;
+
+z-index:1000;
+
+overflow-y:auto;
+
+box-shadow:0 15px 40px rgba(0,0,0,.15);
+}
+
+.logo{
+width:90px;
+height:90px;
+
+margin:auto;
+
+border-radius:50%;
+
+background:linear-gradient(
+135deg,
+#16a34a,
+#22c55e
+);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:40px;
+color:white;
+
+margin-bottom:15px;
+}
+
+.sidebar h1{
+font-size:24px;
+text-align:center;
+color:#166534;
+}
+
+.sidebar p{
+text-align:center;
+color:#64748b;
+margin-bottom:20px;
+}
+
+.search{
+width:100%;
+padding:12px;
+
+border:none;
+outline:none;
+
+background:#f1f5f9;
+
+border-radius:15px;
+
+margin-bottom:15px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+
+margin-bottom:15px;
+}
+
+.stat{
+background:linear-gradient(
+135deg,
+#16a34a,
+#22c55e
+);
+
+padding:15px;
+
+border-radius:15px;
+
+color:white;
+text-align:center;
+}
+
+.stat h2{
+font-size:28px;
+}
+
+.card{
+background:white;
+
+padding:15px;
+
+border-radius:15px;
+
+margin-bottom:12px;
+
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.btn{
+width:100%;
+
+padding:12px;
+
+border:none;
+
+border-radius:15px;
+
+background:#16a34a;
+
+color:white;
+
+font-weight:600;
+
+cursor:pointer;
+
+margin-top:10px;
+}
+
+.btn:hover{
+background:#15803d;
+}
+
+/* HEADER */
+
+.header{
+position:absolute;
+
+top:20px;
+left:380px;
+right:20px;
+
+background:rgba(255,255,255,.92);
+
+backdrop-filter:blur(15px);
+
+padding:20px;
+
+border-radius:20px;
+
+z-index:1000;
+
+box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+
+.header h2{
+color:#166534;
+}
+
+.header p{
+color:#64748b;
+}
+
+/* FOOTER */
+
+.footer{
+position:absolute;
+
+bottom:20px;
+right:20px;
+
+background:white;
+
+padding:12px 18px;
+
+border-radius:15px;
+
+z-index:1000;
+
+box-shadow:0 5px 15px rgba(0,0,0,.1);
+}
+
+.popup-title{
+font-size:18px;
+font-weight:bold;
+color:#16a34a;
+margin-bottom:10px;
+}
+
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="sidebar">
+
+<div class="logo">
+🕌
+</div>
+
+<h1>WebGIS Masjid</h1>
+<p>Kabupaten Pesawaran</p>
+
+<input
+type="text"
+class="search"
+id="searchBox"
+placeholder="Cari Masjid...">
+
+<div class="stats">
+
+<div class="stat">
+<h2>20</h2>
+<p>Masjid</p>
+</div>
+
+<div class="stat">
+<h2>11</h2>
+<p>Kecamatan</p>
+</div>
+
+</div>
+
+<div class="card">
+<h3>Informasi</h3>
+<p>Klik marker untuk melihat informasi masjid.</p>
+</div>
+
+<button class="btn" onclick="streetMap()">
+🗺 Peta Jalan
+</button>
+
+<button class="btn" onclick="satelliteMap()">
+🌍 Peta Satelit
+</button>
+
+<button class="btn" onclick="lokasiSaya()">
+📍 Lokasi Saya
+</button>
+
+</div>
+
+<div class="header">
+
+<h2>
+🕌 Sebaran Masjid Kabupaten Pesawaran
+</h2>
+
+<p>
+Sistem Informasi Geografis Berbasis Web
+</p>
+
+</div>
+
+<div class="footer">
+Desta Anantasya | 2313034053
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView(
+[-5.45,105.15],
+10
+);
+
+let currentLayer;
+
+function streetMap(){
+
+if(currentLayer){
+map.removeLayer(currentLayer);
+}
+
+currentLayer = L.tileLayer(
+'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+{
+attribution:'© OpenStreetMap © CARTO'
+}
+).addTo(map);
+
+}
+
+function satelliteMap(){
+
+if(currentLayer){
+map.removeLayer(currentLayer);
+}
+
+currentLayer = L.tileLayer(
+'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{
+attribution:'Tiles © Esri'
+}
+).addTo(map);
+
+}
+
+streetMap();
+
+const mosqueIcon = L.divIcon({
+
+html:`
+<div style="
+width:42px;
+height:42px;
+
+border-radius:50%;
+
+background:#16a34a;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+color:white;
+
+border:3px solid white;
+
+font-size:18px;
+
+box-shadow:0 5px 12px rgba(0,0,0,.25);
+">
+🕌
+</div>
+`,
+
+className:"",
+iconSize:[42,42]
+
+});
+
+const masjidData = [
+
+["Masjid Agung Pesawaran","Gedong Tataan",-5.4321,105.1234],
+["Masjid Nurul Huda","Kedondong",-5.4012,105.2150],
+["Masjid Al-Ikhlas","Way Lima",-5.5122,105.1805],
+["Masjid Jami Al-Hikmah","Negeri Katon",-5.3700,105.1400],
+["Masjid Baiturrahman","Tegineneng",-5.2800,105.1800],
+["Masjid At-Taqwa","Punduh Pidada",-5.6500,105.2200],
+["Masjid Al-Muttaqin","Padang Cermin",-5.5800,105.2400],
+["Masjid Nurul Iman","Marga Punduh",-5.7200,105.2500],
+["Masjid Al-Amin","Way Khilau",-5.5000,105.1600],
+["Masjid Jami Nurul Islam","Teluk Pandan",-5.5500,105.3000],
+["Masjid Al-Huda","Way Ratai",-5.6100,105.2700],
+["Masjid Baitul Muslimin","Gedong Tataan",-5.4300,105.1100],
+["Masjid Al-Falah","Kedondong",-5.4100,105.2000],
+["Masjid Nurul Yaqin","Way Lima",-5.5200,105.1900],
+["Masjid Darussalam","Negeri Katon",-5.3600,105.1500],
+["Masjid Al-Barokah","Tegineneng",-5.2900,105.1700],
+["Masjid Al-Muhajirin","Punduh Pidada",-5.6400,105.2300],
+["Masjid Ar-Rahman","Padang Cermin",-5.5700,105.2500],
+["Masjid Al-Kautsar","Marga Punduh",-5.7100,105.2600],
+["Masjid Al-Hikmah","Teluk Pandan",-5.5400,105.3100]
+
+];
+
+const group = L.featureGroup().addTo(map);
+
+const markers = [];
+
+masjidData.forEach(function(m){
+
+const marker = L.marker(
+[m[2],m[3]],
+{icon:mosqueIcon}
+)
+.addTo(group)
+.bindPopup(`
+<div class="popup-title">
+${m[0]}
+</div>
+
+<b>Kecamatan:</b> ${m[1]}<br>
+<b>Koordinat:</b><br>
+${m[2]}, ${m[3]}<br>
+<b>Status:</b> Aktif
+`);
+
+markers.push({
+name:m[0].toLowerCase(),
+marker:marker
+});
+
+});
+
+map.fitBounds(group.getBounds());
+
+document
+.getElementById("searchBox")
+.addEventListener("keyup",function(){
+
+const keyword =
+this.value.toLowerCase();
+
+markers.forEach(function(item){
+
+if(item.name.includes(keyword)
+&& keyword !== ""){
+
+map.setView(
+item.marker.getLatLng(),
+14
+);
+
+item.marker.openPopup();
+
+}
+
+});
+
+});
+
+function lokasiSaya(){
+
+map.locate({
+setView:true,
+maxZoom:15
+});
+
+map.on(
+'locationfound',
+function(e){
+
+L.marker(e.latlng)
+.addTo(map)
+.bindPopup("Lokasi Anda")
+.openPopup();
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
